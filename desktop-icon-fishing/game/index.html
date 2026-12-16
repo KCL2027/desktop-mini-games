@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b343a">
+<title>芦湾 · 桌面图标钓鱼</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="motion.js" defer></script>
+<script src="fishery.js" defer></script>
+<script src="shop.js" defer></script>
+<script src="paint.js" defer></script>
+<script src="lake-ui.js" defer></script>
+<script src="options.js" defer></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<main id="pond" aria-label="桌面图标钓鱼">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="sun" viewBox="0 0 24 24"><path d="M1 16h22M5 19h14M9 22h6M6 16a6 6 0 0 1 12 0M2 11l1.8.5M6 5.5 7.5 8M12 2v4m6-.5L16.5 8M22 11l-1.8.5"/></symbol>
+ <symbol id="settings" viewBox="0 0 24 24"><path d="M3 5h8m4 0h6M3 12h2m5 0h11M3 19h11m4 0h3"/><circle cx="13" cy="5" r="2.35"/><circle cx="7" cy="12" r="2.35"/><circle cx="16" cy="19" r="2.35"/></symbol>
+ <symbol id="pages" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14M5 9q2-1 4 0m-4 4q2-1 4 0m6-4q2-1 4 0m-4 4q2-1 4 0"/></symbol>
+ <symbol id="fish" viewBox="0 0 24 24"><path d="M2 12C6 6 13 4 19 12 13 20 6 18 2 12Zm17 0 4-4v8l-4-4M9 7a8 8 0 0 1 0 10"/><circle cx="6.3" cy="11.3" r=".6"/></symbol>
+ <symbol id="window" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 8h5M12 12h7v5h-7z"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+ <symbol id="rod" viewBox="0 0 24 24"><path d="M5 2v12a6 6 0 0 0 12 0v-3l-3 3M12 10 17 3M14 6l4 3 3-4-4-3z"/><circle cx="5" cy="3" r="1.5"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M3 11A9 9 0 1 1 5 18M3 5v6h6M10 8l6 4-6 4z"/></symbol>
+ <symbol id="leaf" viewBox="0 0 24 24"><path d="M4 22Q5 11 16 7M8 22Q10 15 21 13M2 20Q3 14 1 9M12 22q2-4 8-4M9 11C10 7 15 4 21 3q-3 5-12 8"/></symbol>
+ <symbol id="house" viewBox="0 0 32 24"><path d="M1 11 13 2h9l9 9H1Zm12-9 10 9m-19 0v9h24v-9M1 20h30M9 20v-6h5v6m4-6h6v3h-6zm-11 8h18"/></symbol>
+ <symbol id="gold" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e9a139" stroke="#ffdf90"/><circle cx="12" cy="12" r="7" stroke="#a36925"/><path d="M7 12q5-1 5-6 1 5 5 6-4 1-5 6-1-5-5-6" stroke="#fff1ac" fill="#fff1ac"/></symbol>
+</svg>
+<canvas id="lake" width="1670" height="941" aria-label="点击湖面或按空格抛竿"></canvas>
+<div class="hud" id="hud">
+ <header>
+  <div id="drag" title="按住拖动小窗" aria-label="拖动小窗"><i></i></div>
+  <div class="tools">
+   <button class="pill location" id="improve" aria-label="鱼塘修整" title="鱼塘修整 · E"><svg><use href="#leaf"/></svg><strong id="lakeName">芦湾</strong><i></i><span id="lakeLink">升级 ↑</span></button>
+   <button class="pill" id="journal" aria-label="湖畔鱼谱" title="湖畔鱼谱 · G"><svg><use href="#pages"/></svg><span>鱼谱</span><b id="seen">0/7</b></button>
+  </div>
+  <div class="tools">
+   <div class="pill tally" title="累计鱼获和金币"><svg><use href="#fish"/></svg><b id="total">0</b><span>尾</span><i></i><svg><use href="#gold"/></svg><b id="coins">0</b></div>
+   <button id="options" class="circle" aria-haspopup="dialog" aria-label="湖畔设置" title="图标、声音与存档 · O"><svg><use href="#settings"/></svg></button>
+   <button id="pop" class="circle" aria-label="桌面小窗" title="小窗 / 返回  ·  W"><svg><use href="#window"/></svg></button>
+   <button id="quit" class="circle" aria-label="退出游戏" title="退出游戏  ·  Alt + F4"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+ </header>
+ <div id="trial" hidden>体验模式 · 不保存进度</div>
+ <div id="hint" role="status"></div>
+ <footer>
+  <div class="mode pill"><button id="manual" aria-pressed="true">手动</button><button id="auto" aria-pressed="false">挂机</button></div>
+  <button id="cast" class="pill"><svg><use href="#rod"/></svg><b>抛竿</b><kbd>空格</kbd></button>
+  <div class="tools">
+   <button id="menu" class="circle" aria-label="动作回放" aria-expanded="false" title="动作回放  ·  T"><svg><use href="#play"/></svg></button>
+   <button id="store" class="pill" aria-haspopup="dialog" aria-label="湖畔小店" title="湖畔小店 · B"><svg><use href="#house"/></svg><span>湖畔小店</span></button>
+  </div>
+ </footer>
+ <aside id="control" class="pill" hidden>
+  <div class="row"><strong>动作回放</strong><button id="close" title="关闭回放面板" aria-label="关闭">×</button></div>
+  <div class="row"><button id="catch">成功入网 <kbd>1</kbd></button><button id="miss">脱钩 <kbd>2</kbd></button></div>
+  <div class="row"><button id="slow" aria-pressed="false">慢放 ×¼ <kbd>S</kbd></button><button id="again">重播 <kbd>R</kbd></button></div>
+  <div class="row"><button id="pause">暂停 <kbd>P</kbd></button><button id="step">逐帧 <kbd>→</kbd></button></div>
+  <div class="row"><button id="hide">隐藏界面 <kbd>H</kbd></button><button id="stop">回到垂钓</button></div>
+  <small>回放不计入鱼获。右键可恢复界面。</small>
+ </aside>
+</div>
+<section id="shop" role="dialog" aria-modal="true" aria-label="湖畔小店" hidden>
+ <div class="shopbar">
+  <h1><svg><use href="#house"/></svg>湖畔小店</h1>
+  <nav aria-label="柜台">
+   <button id="wardrobe" aria-pressed="true">衣柜</button>
+   <button id="rods" aria-pressed="false">鱼竿</button>
+  </nav>
+  <div class="wallet"><svg><use href="#gold"/></svg><b id="balance">0</b></div>
+  <button id="exit" aria-label="离开小店" title="返回湖畔 · Esc">×</button>
+ </div>
+ <div class="counter">
+  <div id="dressing">
+   <h2>选择钓手</h2>
+   <div class="pair people">
+    <button data-person="0"><canvas width="310" height="210"></canvas><span>短发</span></button>
+    <button data-person="1"><canvas width="310" height="210"></canvas><span>长辫</span></button>
+   </div>
+   <div class="rack" id="rack"></div>
+  </div>
+  <div id="fishing" hidden>
+   <h2>湖畔竿架</h2>
+   <div id="stock"></div>
+   <div class="compare">
+    <div>基础成功率 <b id="chance"></b></div><div>鱼价倍率 <b id="multiplier"></b></div><div>珍稀鱼售价 <b id="example"></b></div>
+   </div>
+  </div>
+  <div class="invoice">
+   <div id="bill" role="status"></div>
+   <div class="payrow"><button id="undo">还原</button><button id="apply"></button></div>
+  </div>
+ </div>
+ <div id="fitting"><button id="sit" aria-pressed="true">坐姿</button><button id="swing" aria-pressed="false">挥竿 ▷</button></div>
+ <div id="shopNote" role="status"></div>
+</section>
+<section id="renovate" role="dialog" aria-modal="true" aria-label="鱼塘修整" hidden>
+ <div class="shopbar">
+  <h1><svg><use href="#leaf"/></svg>鱼塘修整</h1>
+  <nav aria-label="查看塘景"><button id="present">当前</button><button id="prospect">升级预览</button></nav>
+  <div class="wallet"><svg><use href="#gold"/></svg><b id="funds"></b></div>
+  <button class="leave" aria-label="离开鱼塘修整">×</button>
+ </div>
+ <div class="counter">
+  <h2 id="stage"></h2>
+  <div id="route"><b id="habitat"></b><p id="changes"></p></div>
+  <div id="odds"></div>
+  <div class="invoice">
+   <div id="difference" role="status"></div>
+   <button id="upgrade"></button>
+  </div>
+ </div>
+ <div id="forecast">鱼群示意 · 升级后随机出现</div>
+</section>
+<section id="field" role="dialog" aria-modal="true" aria-label="湖畔鱼谱" hidden>
+ <div class="shopbar">
+  <h1><svg><use href="#pages"/></svg>湖畔鱼谱</h1>
+  <div id="completion"></div>
+  <button class="leave" aria-label="合上鱼谱">×</button>
+ </div>
+ <div class="spread">
+  <div id="entries" aria-label="鱼种"></div>
+  <article id="specimen">
+    <div class="plate-head"><small id="folio"></small><b id="best"></b></div>
+    <div class="plate"><canvas width="1000" height="340" id="sample"></canvas></div>
+    <h2 id="fishName"></h2><p id="lore"></p>
+    <div class="statistics"><div>累计钓获<b id="quantity"></b></div><div>最长纪录<b id="longest"></b></div><div>初遇鱼塘<b id="origin"></b></div></div>
+    <small id="first"></small>
+  </article>
+ </div>
+</section>
+<section id="prefs" role="dialog" aria-modal="true" aria-label="湖畔设置" hidden>
+ <div class="shopbar">
+  <h1><svg><use href="#settings"/></svg>湖畔设置</h1>
+  <button id="returnLake" class="leave" aria-label="关闭设置">×</button>
+ </div>
+ <div class="desk">
+  <div class="pane">
+   <h2>我的图标鱼</h2>
+   <p id="iconInfo"></p>
+   <div id="icons"></div>
+   <p>选择 PNG、ICO、JPG 或 WebP，每张不超过 4 MB。图案只保存在本机。</p>
+   <div class="actions"><button id="browse">选择图标</button><button id="forget">清除导入</button></div>
+   <input type="file" id="pick" accept=".png,.ico,.jpg,.jpeg,.webp" multiple hidden>
+   <div class="footnote">手动模式空闲时可以更换图案，确认后重新载入游戏。</div>
+  </div>
+  <div class="pane">
+   <h2>本次挂机</h2>
+   <div class="statistics"><div>时间<b id="elapsed"></b></div><div>收获<b id="sessionTotal"></b></div><div>收入<b id="earnings"></b></div></div>
+   <p id="sessionBest"></p>
+   <div class="actions"><button id="sound">音效</button><button id="backup">导出存档</button><button id="restore">导入存档</button></div>
+   <input type="file" id="readSave" accept=".json" hidden>
+   <div class="footnote">存档包含钓获和装备，不含图标图片。迁移后重新导入同一图标即可找回对应纪录。</div>
+  </div>
+ </div>
+ <div id="feedback" role="status"></div>
+ <div id="confirmBar" hidden><b id="question"></b><button id="cancelChange">取消</button><button id="confirmChange">确认</button></div>
+</section>
+<div id="loading">正在抵达芦湾…</div>
+</main>
+</body>
+</html>
