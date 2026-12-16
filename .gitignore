@@ -1,0 +1,17 @@
+dist/
+obj/
+bin/
+node_modules/
+.vs/
+.vscode/
+*.zip
+*.exe
+*.dll
+*.pdb
+*.user
+*.log
+*.json
+*.env
+.env.*
+Thumbs.db
+.DS_Store
